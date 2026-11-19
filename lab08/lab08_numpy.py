@@ -14,3 +14,17 @@ print(unknown_table, unknown_table.shape, unknown_table.ndim, unknown_table.size
 
 identity = np.array([[1, 0, 0],[0, 1, 0],[0, 0, 1]])
 print(identity, identity.shape, identity.ndim, identity.size, identity.dtype)
+
+
+# task 2
+
+print(hours[2])
+print(hours[hours.size - 1])
+print(hours[2:6])
+print([el for i, el in enumerate(hours) if i % 2 == 1])
+print([el for el in sorted(hours, reverse=True)])
+
+
+# task 4
+
+matrix = np.arange(1, 26).reshape(5, 5)
