@@ -1,6 +1,8 @@
 import os
 import sys
 
+import numpy as np
+
 # Добавляем папку src в путь, чтобы импортировать load_data
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from load_data import load_csv, to_float, parse_date
@@ -77,3 +79,22 @@ def sales_by_month_name(rows):
             continue
         result[months[month - 1]] += to_float(r["Sales"])
     return result
+
+# ---------- NumPy блок ----------
+
+def numpy_block(rows):
+    values = np.array([to_float(r["Sales"]) for r in rows])
+    lines = []
+    lines.append(f"NumPy shape: {values.shape}")
+    lines.append(f"NumPy mean: {values.mean():.2f}")
+    lines.append(f"NumPy max: {values.max():.2f}")
+    above_average = values[values > values.mean()]
+    lines.append(f"Значений выше среднего: {len(above_average)}")
+
+    table = np.array([
+        [to_float(r["Sales"]), to_float(r["Quantity"])]
+        for r in rows
+    ])
+    lines.append(f"Таблица shape: {table.shape}")
+    lines.append(f"Первые 3 строки, 2 столбца:\n{table[:3, :2]}")
+    return "\n".join(lines), values, table
