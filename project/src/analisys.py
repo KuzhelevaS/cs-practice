@@ -154,3 +154,49 @@ def make_charts(rows, values, table, charts_dir):
                 dpi=160, bbox_inches="tight")
     plt.close(fig)
 
+
+# ---------- Главная функция ----------
+
+def main():
+    base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    csv_path = os.path.join(base_dir, "data", "source.csv")
+    results_dir = os.path.join(base_dir, "results")
+    charts_dir = os.path.join(base_dir, "charts")
+    os.makedirs(results_dir, exist_ok=True)
+
+    rows = load_csv(csv_path)
+
+    # Выбираем два города для сравнения (можно заменить на любые из файла)
+    city1, city2 = "New York", "Los Angeles"
+    city1_sales, city2_sales = compare_two_cities(rows, city1, city2)
+
+    monthly = sales_by_month(rows)
+    # Берём январь первого встретившегося года
+    jan_key = next((k for k in sorted(monthly) if k.endswith("-01")), None)
+    jan_sales = monthly.get(jan_key, 0.0) if jan_key else 0.0
+
+    lines = []
+    lines.append(f"Строк в файле: {count_rows(rows)}")
+    lines.append(f"Общая сумма Sales: {total_sales(rows):.2f}")
+    lines.append(f"Самая доходная категория: {top_category(rows)}")
+    lines.append(f"Sales в январе ({jan_key}): {jan_sales:.2f}")
+    lines.append(f"Sales в {city1}: {city1_sales:.2f}")
+    lines.append(f"Sales в {city2}: {city2_sales:.2f}")
+    lines.append(f"Средняя прибыль на единицу: {avg_profit_per_unit(rows):.2f}")
+
+    np_text, values, table = numpy_block(rows)
+    lines.append("")
+    lines.append("--- NumPy ---")
+    lines.append(np_text)
+
+    answers_path = os.path.join(results_dir, "answers.txt")
+    with open(answers_path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines))
+
+    print("\n".join(lines))
+
+    make_charts(rows, values, table, charts_dir)
+
+
+if __name__ == "__main__":
+    main()
