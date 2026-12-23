@@ -2,6 +2,9 @@ import os
 import sys
 
 import numpy as np
+import matplotlib
+matplotlib.use("Agg")  # чтобы графики сохранялись без окна
+import matplotlib.pyplot as plt
 
 # Добавляем папку src в путь, чтобы импортировать load_data
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -98,3 +101,56 @@ def numpy_block(rows):
     lines.append(f"Таблица shape: {table.shape}")
     lines.append(f"Первые 3 строки, 2 столбца:\n{table[:3, :2]}")
     return "\n".join(lines), values, table
+
+# ---------- Графики ----------
+
+def make_charts(rows, values, table, charts_dir):
+    os.makedirs(charts_dir, exist_ok=True)
+
+    # 1. Линия — продажи по месяцам
+    monthly = sales_by_month_name(rows)
+    months = list(monthly.keys())
+    month_vals = [monthly[m] for m in months]
+    fig, ax = plt.subplots(figsize=(10, 5))
+    ax.plot(months, month_vals, marker="o")
+    ax.set_title("Продажи по месяцам")
+    ax.set_xlabel("Месяц")
+    ax.set_ylabel("Сумма продаж")
+    fig.savefig(os.path.join(charts_dir, "monthly_sales.png"),
+                dpi=160, bbox_inches="tight")
+    plt.close(fig)
+
+    # 2. Столбцы — продажи по категориям
+    by_cat = sales_by_category(rows)
+    cats = list(by_cat.keys())
+    cat_vals = [by_cat[c] for c in cats]
+    fig, ax = plt.subplots(figsize=(8, 5))
+    ax.bar(cats, cat_vals)
+    ax.set_ylim(bottom=0)
+    ax.set_title("Продажи по категориям")
+    ax.set_xlabel("Категория")
+    ax.set_ylabel("Сумма продаж")
+    fig.savefig(os.path.join(charts_dir, "category_sales.png"),
+                dpi=160, bbox_inches="tight")
+    plt.close(fig)
+
+    # 3. Гистограмма — распределение Sales
+    fig, ax = plt.subplots(figsize=(8, 5))
+    ax.hist(values, bins=30)
+    ax.set_title("Распределение продаж")
+    ax.set_xlabel("Sales")
+    ax.set_ylabel("Частота")
+    fig.savefig(os.path.join(charts_dir, "sales_histogram.png"),
+                dpi=160, bbox_inches="tight")
+    plt.close(fig)
+
+    # 4. Scatter — Sales vs Quantity
+    fig, ax = plt.subplots(figsize=(8, 5))
+    ax.scatter(table[:, 0], table[:, 1], alpha=0.6)
+    ax.set_title("Связь Sales и Quantity")
+    ax.set_xlabel("Sales")
+    ax.set_ylabel("Quantity")
+    fig.savefig(os.path.join(charts_dir, "sales_vs_quantity.png"),
+                dpi=160, bbox_inches="tight")
+    plt.close(fig)
+
