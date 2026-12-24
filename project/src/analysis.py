@@ -34,16 +34,13 @@ def top_category(rows):
     return max(by_cat, key=by_cat.get)
 
 
-def sales_by_month(rows):
-    result = {}
+def sales_in_january(rows):
+    total = 0.0
     for r in rows:
-        year, month = parse_date(r["Order Date"])
-        if month is None:
-            continue
-        key = f"{year}-{month:02d}"
-        result[key] = result.get(key, 0.0) + to_float(r["Sales"])
-    return result
-
+        _, month = parse_date(r["Order Date"])
+        if month == 1:
+            total += to_float(r["Sales"])
+    return total
 
 def sales_by_city(rows):
     result = {}
@@ -52,10 +49,10 @@ def sales_by_city(rows):
         result[city] = result.get(city, 0.0) + to_float(r["Sales"])
     return result
 
-
-def compare_two_cities(rows, city1, city2):
+def top_two_cities(rows):
     by_city = sales_by_city(rows)
-    return by_city.get(city1, 0.0), by_city.get(city2, 0.0)
+    top = sorted(by_city.items(), key=lambda x: x[1], reverse=True)[:2]
+    return top[0], top[1]
 
 
 def avg_profit_per_unit(rows):
@@ -82,6 +79,11 @@ def sales_by_month_name(rows):
             continue
         result[months[month - 1]] += to_float(r["Sales"])
     return result
+
+def peak_month(rows):
+    monthly = sales_by_month_name(rows)
+    month = max(monthly, key=monthly.get)
+    return month, monthly[month]
 
 # ---------- NumPy блок ----------
 
@@ -167,22 +169,21 @@ def main():
     rows = load_csv(csv_path)
 
     # Выбираем два города для сравнения (можно заменить на любые из файла)
-    city1, city2 = "New York", "Los Angeles"
-    city1_sales, city2_sales = compare_two_cities(rows, city1, city2)
+    (city1, city1_sales), (city2, city2_sales) = top_two_cities(rows)
 
-    monthly = sales_by_month(rows)
-    # Берём январь первого встретившегося года
-    jan_key = next((k for k in sorted(monthly) if k.endswith("-01")), None)
-    jan_sales = monthly.get(jan_key, 0.0) if jan_key else 0.0
+    jan_sales = sales_in_january(rows)
 
     lines = []
     lines.append(f"Строк в файле: {count_rows(rows)}")
     lines.append(f"Общая сумма Sales: {total_sales(rows):.2f}")
     lines.append(f"Самая доходная категория: {top_category(rows)}")
-    lines.append(f"Sales в январе ({jan_key}): {jan_sales:.2f}")
+    lines.append(f"Sales в январе (все годы): {jan_sales:.2f}")
     lines.append(f"Sales в {city1}: {city1_sales:.2f}")
     lines.append(f"Sales в {city2}: {city2_sales:.2f}")
     lines.append(f"Средняя прибыль на единицу: {avg_profit_per_unit(rows):.2f}")
+
+    peak_m, peak_val = peak_month(rows)
+    lines.append(f"Месяц с максимальными продажами: {peak_m} ({peak_val:.2f})")
 
     np_text, values, table = numpy_block(rows)
     lines.append("")

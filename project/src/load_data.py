@@ -1,5 +1,7 @@
 import csv
 
+from datetime import datetime
+
 
 def load_csv(filepath):
     """Читает CSV-файл и возвращает список словарей (по одной записи на строку)."""
@@ -20,16 +22,14 @@ def to_float(value):
 
 
 def parse_date(date_str):
-    """Разбирает дату вида 'MM/DD/YYYY' или 'YYYY-MM-DD' и возвращает (год, месяц)."""
+    """Разбирает дату и возвращает (год, месяц).
+    Поддерживает DD-MM-YYYY, MM/DD/YYYY, YYYY-MM-DD и др."""
     date_str = date_str.strip()
-    if "/" in date_str:
-        parts = date_str.split("/")
-        # MM/DD/YYYY
-        month, day, year = int(parts[0]), int(parts[1]), int(parts[2])
-    elif "-" in date_str:
-        parts = date_str.split("-")
-        # YYYY-MM-DD
-        year, month, day = int(parts[0]), int(parts[1]), int(parts[2])
-    else:
-        return None, None
-    return year, month
+    for fmt in ("%d-%m-%Y", "%m/%d/%Y", "%Y-%m-%d",
+                "%d/%m/%Y", "%m-%d-%Y", "%d.%m.%Y"):
+        try:
+            dt = datetime.strptime(date_str, fmt)
+            return dt.year, dt.month
+        except ValueError:
+            continue
+    return None, None
